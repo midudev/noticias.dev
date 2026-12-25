@@ -1,0 +1,18 @@
+---
+import { relativeTime } from '@/lib/format'
+
+interface Props {
+  iso: string
+  now: number
+  long?: boolean
+}
+
+const { iso, now, long = false } = Astro.props
+const title = new Date(iso).toLocaleString('es-ES', {
+  dateStyle: 'long',
+  timeStyle: 'short',
+  timeZone: 'Europe/Madrid',
+})
+---
+
+<time datetime={iso} title={title} data-relative={long ? 'long' : 'compact'}>{relativeTime(iso, now, long)}</time>

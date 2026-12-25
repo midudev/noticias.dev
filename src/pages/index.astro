@@ -1,0 +1,146 @@
+---
+import Icon from '@/components/Icon.astro'
+import NewsList from '@/components/NewsList.astro'
+import NewsTile from '@/components/NewsTile.astro'
+import PostTile from '@/components/PostTile.astro'
+import RelativeTime from '@/components/RelativeTime.astro'
+import Shorts from '@/components/Shorts.astro'
+import ThemeToggle from '@/components/ThemeToggle.astro'
+import VideoTile from '@/components/VideoTile.astro'
+import Layout from '@/layouts/Layout.astro'
+import { getHomeData } from '@/lib/data'
+import { buildFrontPage } from '@/lib/front'
+
+export const prerender = false
+
+const data = await getHomeData()
+const now = Date.now()
+const tiles = buildFrontPage(data, now)
+const gridTiles = tiles.filter((tile) => tile.kind !== 'list')
+const moreNews = tiles.find((tile) => tile.kind === 'list')
+
+const filters = [
+  { id: 'todo', label: 'todo' },
+  { id: 'ia', label: 'ia' },
+  { id: 'dev', label: 'programación' },
+  { id: 'video', label: 'vídeos' },
+]
+
+const links = [
+  { name: 'youtube', label: 'YouTube', href: 'https://www.youtube.com/@midudev' },
+  { name: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/midu.dev/' },
+  { name: 'bluesky', label: 'Bluesky', href: 'https://bsky.app/profile/midu.dev' },
+  { name: 'twitch', label: 'Twitch', href: 'https://www.twitch.tv/midudev' },
+  { name: 'github', label: 'Código en GitHub', href: 'https://github.com/midudev/noticias.dev' },
+  { name: 'rss', label: 'RSS', href: '/rss/feed.xml' },
+] as const
+---
+
+<Layout>
+  <div class="page">
+    <header class="topbar">
+      <a class="wordmark" href="/" aria-label="noticias.dev, inicio">
+        <span class="prompt" aria-hidden="true">~/</span>noticias<span class="tld">.dev</span><span class="caret" aria-hidden="true"></span>
+      </a>
+
+      <fieldset class="tabs">
+        <legend class="sr-only">Mostrar</legend>
+        {
+          filters.map((filter, i) => (
+            <label>
+              <input type="radio" name="mostrar" value={filter.id} checked={i === 0} />
+              {filter.label}
+            </label>
+          ))
+        }
+      </fieldset>
+
+      <p class="status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span><span class="status-label">actualizado </span><RelativeTime iso={data.generatedAt} now={now} long /></span>
+        <span class="status-new" data-new-count hidden></span>
+      </p>
+
+      <ThemeToggle />
+    </header>
+
+    <main class="grid">
+      <h1 class="sr-only">noticias.dev: noticias de programación e inteligencia artificial</h1>
+      {
+        gridTiles.map((tile) => {
+          switch (tile.kind) {
+            case 'video':
+              return <VideoTile video={tile.item} lead={tile.lead} now={now} />
+            case 'news':
+              return <NewsTile item={tile.item} size={tile.size} now={now} />
+            case 'post':
+              return <PostTile post={tile.item} now={now} />
+            case 'shorts':
+              return <Shorts clips={tile.items} now={now} />
+          }
+        })
+      }
+      {
+        tiles.length === 0 && (
+          <p class="tile tile-empty">Ahora mismo no se pueden cargar las noticias. Vuelve a intentarlo en unos minutos.</p>
+        )
+      }
+    </main>
+    {moreNews?.kind === 'list' && <NewsList items={moreNews.items} now={now} />}
+
+    <footer class="footer">
+      <p>
+        <span class="prompt">$</span> noticias de programación e IA de Hacker News, Lobsters, blogs oficiales y midudev. Se
+        actualiza sola cada 30 minutos.{data.curatedWithAI && ' Los titulares de otros medios se traducen y resumen con IA.'}
+      </p>
+      <ul class="footer-links" role="list">
+        {
+          links.map((link) => (
+            <li>
+              <a href={link.href} aria-label={link.label} title={link.label}>
+                <Icon name={link.name} size={16} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </footer>
+  </div>
+</Layout>
+
+<script>
+  import { relativeTime } from '@/lib/format'
+
+  const KEY = 'noticias:ultima-visita'
+
+  // Fechas relativas al momento de lectura: la página puede venir de caché
+  document.querySelectorAll<HTMLTimeElement>('time[data-relative]').forEach((time) => {
+    time.textContent = relativeTime(time.dateTime, Date.now(), time.dataset.relative === 'long')
+  })
+
+  // Marca lo publicado desde la última visita. En la primera no se marca nada.
+  let since = 0
+  try {
+    // sessionStorage mantiene la referencia al recargar durante la misma visita
+    const stored = sessionStorage.getItem(KEY) ?? localStorage.getItem(KEY) ?? ''
+    sessionStorage.setItem(KEY, stored)
+    since = Number(stored) || 0
+    localStorage.setItem(KEY, String(Date.now()))
+  } catch {}
+
+  if (since > 0) {
+    let fresh = 0
+    document.querySelectorAll<HTMLElement>('[data-ts]').forEach((item) => {
+      if (Number(item.dataset.ts) > since) {
+        item.classList.add('is-new')
+        fresh++
+      }
+    })
+    const counter = document.querySelector<HTMLElement>('[data-new-count]')
+    if (counter && fresh > 0) {
+      counter.textContent = `+${fresh}`
+      counter.dataset.label = fresh === 1 ? 'nueva' : 'nuevas'
+      counter.hidden = false
+    }
+  }
+</script>

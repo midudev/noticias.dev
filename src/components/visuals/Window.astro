@@ -1,0 +1,16 @@
+---
+interface Props {
+  type: string
+  title: string
+}
+
+const { type, title } = Astro.props
+---
+
+<figure class:list={['visual', `visual-${type}`]} aria-hidden="true" data-visual>
+  <div class="visual-bar">
+    <span class="visual-dots"><i></i><i></i><i></i></span>
+    <span class="visual-title">{title}</span>
+  </div>
+  <div class="visual-body"><slot /></div>
+</figure>

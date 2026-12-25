@@ -1,0 +1,73 @@
+---
+import Icon from '@/components/Icon.astro'
+import TileHead from '@/components/TileHead.astro'
+import type { Video } from '@/lib/types'
+
+interface Props {
+  video: Video
+  /** La de apertura se reproduce dentro del propio panel */
+  lead?: boolean
+  now: number
+}
+
+const { video, lead = false, now } = Astro.props
+const thumbnail = lead ? video.thumbnail : video.thumbnail.replace('hq720', 'mqdefault')
+---
+
+<article
+  class:list={['tile', 'tile-video', { 'size-lead': lead }]}
+  data-filter="video"
+  data-ts={video.publishedAt ? Date.parse(video.publishedAt) : undefined}
+>
+  <TileHead source={`youtube.com/@${video.channel}`} icon="youtube" iso={video.publishedAt} now={now} />
+  {
+    lead ? (
+      <a
+        class="video-media"
+        href={video.url}
+        data-youtube={video.id}
+        data-preview={video.id}
+        data-preview-animated={video.preview}
+        aria-label={`Reproducir «${video.title}»`}
+      >
+        <img src={thumbnail} alt="" width="1280" height="720" fetchpriority="high" />
+        <span class="video-play">
+          <Icon name="play" size={22} />
+        </span>
+        {video.duration && <span class="video-duration">{video.duration}</span>}
+      </a>
+    ) : (
+      <span class="video-media" data-preview={video.id} data-preview-animated={video.preview}>
+        <img src={thumbnail} alt="" width="320" height="180" loading="lazy" decoding="async" />
+        {video.duration && <span class="video-duration">{video.duration}</span>}
+      </span>
+    )
+  }
+  <h2 class="video-title">
+    <a class:list={{ stretch: !lead }} href={video.url}>{video.title}</a>
+  </h2>
+  <p class="tile-foot">
+    <span class="tag tag-video">#vídeo</span>
+    {video.views && <span>{video.views} visualizaciones</span>}
+  </p>
+</article>
+
+<script>
+  import '@/scripts/video-preview'
+
+  // Reproduce el vídeo de apertura dentro del panel en lugar de abrir YouTube
+  document.querySelectorAll<HTMLAnchorElement>('[data-youtube]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return
+      event.preventDefault()
+      const iframe = document.createElement('iframe')
+      iframe.src = `https://www.youtube-nocookie.com/embed/${link.dataset.youtube}?autoplay=1&rel=0`
+      iframe.title = link.getAttribute('aria-label') ?? 'Vídeo de YouTube'
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'
+      iframe.allowFullscreen = true
+      iframe.className = 'video-frame'
+      link.replaceWith(iframe)
+      iframe.focus()
+    })
+  })
+</script>

@@ -1,0 +1,39 @@
+---
+import Icon from '@/components/Icon.astro'
+import RelativeTime from '@/components/RelativeTime.astro'
+
+interface Props {
+  /** Va incrustado en el borde superior del panel, como el título de una ventana de terminal */
+  source: string
+  icon?: 'youtube' | 'instagram' | 'bluesky'
+  /** Dominio del que sacar el favicon */
+  domain?: string
+  iso?: string
+  now: number
+}
+
+const { source, icon, domain, iso, now } = Astro.props
+---
+
+<p class="tile-head">
+  <span class="tile-source">
+    {icon && <Icon name={icon} size={13} class={`brand-${icon}`} />}
+    {
+      domain && (
+        <img
+          class="favicon"
+          src={`https://www.google.com/s2/favicons?domain=${domain}&sz=32`}
+          alt=""
+          width="14"
+          height="14"
+          loading="lazy"
+        />
+      )
+    }
+    <span class="tile-source-name">{source}</span>
+  </span>
+  <span class="tile-when">
+    <span class="new-badge">nuevo</span>
+    {iso && <RelativeTime iso={iso} now={now} />}
+  </span>
+</p>

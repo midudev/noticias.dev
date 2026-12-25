@@ -1,45 +1,27 @@
 {
-  "browserslist": "defaults, not ie <= 11",
+  "packageManager": "pnpm@11.28.2",
+  "name": "noticias-dev",
+  "type": "module",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
   "dependencies": {
-    "@mdx-js/loader": "3.0.1",
-    "@mdx-js/react": "3.0.1",
-    "@next/mdx": "14.2.3",
-    "autoprefixer": "10.4.19",
-    "clsx": "2.1.1",
-    "feed": "4.2.2",
-    "focus-visible": "5.2.0",
-    "mdast-util-to-string": "4.0.0",
-    "mdx-annotations": "0.1.4",
-    "motion": "10.17.0",
-    "next": "14.2.3",
-    "next-themes": "0.2.1",
-    "postcss-focus-visible": "9.0.1",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "recma-import-images": "0.0.3",
-    "rehype-autolink-headings": "7.1.0",
-    "rehype-slug": "6.0.0",
-    "remark-gfm": "4.0.0",
-    "remark-rehype-wrap": "0.0.3",
-    "remark-unwrap-images": "4.0.0",
-    "shiki": "0.14.7",
-    "tailwindcss": "3.4.3",
-    "unist-util-visit": "5.0.0"
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/vercel": "^11.0.22",
+    "@vercel/functions": "^3.10.1",
+    "ai": "^7.0.142",
+    "astro": "^7.5.1",
+    "fast-xml-parser": "5.12.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "eslint": "8.56.0",
-    "eslint-config-next": "14.0.4",
-    "prettier": "3.2.5",
-    "prettier-plugin-tailwindcss": "0.5.14",
-    "sharp": "0.33.4"
-  },
-  "name": "noticias-dev",
-  "private": true,
-  "scripts": {
-    "build": "next build",
-    "dev": "next dev",
-    "lint": "next lint",
-    "start": "next start"
-  },
-  "version": "0.1.0"
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^24.19.2",
+    "typescript": "^6.0.3"
+  }
 }

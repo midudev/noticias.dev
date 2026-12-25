@@ -1,0 +1,82 @@
+---
+import type { NewsVisual } from '@/lib/types'
+import Bars from './visuals/Bars.astro'
+import Chat from './visuals/Chat.astro'
+import Checklist from './visuals/Checklist.astro'
+import Flow from './visuals/Flow.astro'
+import Gauge from './visuals/Gauge.astro'
+import Git from './visuals/Git.astro'
+import Json from './visuals/Json.astro'
+import Lines from './visuals/Lines.astro'
+import Palette from './visuals/Palette.astro'
+import Specs from './visuals/Specs.astro'
+import Stat from './visuals/Stat.astro'
+import Support from './visuals/Support.astro'
+import Timeline from './visuals/Timeline.astro'
+import Tree from './visuals/Tree.astro'
+import Trend from './visuals/Trend.astro'
+import Versus from './visuals/Versus.astro'
+
+interface Props {
+  visual: NewsVisual
+}
+
+const { visual } = Astro.props
+
+const COMPONENTS = {
+  terminal: Lines,
+  diff: Lines,
+  log: Lines,
+  error: Lines,
+  chart: Bars,
+  flow: Flow,
+  timeline: Timeline,
+  json: Json,
+  tree: Tree,
+  checklist: Checklist,
+  versus: Versus,
+  chat: Chat,
+  palette: Palette,
+  support: Support,
+  git: Git,
+  specs: Specs,
+  stat: Stat,
+  gauge: Gauge,
+  trend: Trend,
+}
+
+const Component = COMPONENTS[visual.type]
+---
+
+<Component visual={visual} />
+
+<script>
+  // Las infografías arrancan al entrar en pantalla y se repiten al pasar el ratón por el panel
+  const visuals = document.querySelectorAll<HTMLElement>('[data-visual]')
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  if (!reduced && visuals.length > 0) {
+    const play = (visual: HTMLElement) => {
+      visual.classList.remove('is-playing')
+      void visual.offsetWidth
+      visual.classList.add('is-playing')
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          play(entry.target as HTMLElement)
+          observer.unobserve(entry.target)
+        }
+      },
+      { threshold: 0.5 },
+    )
+
+    visuals.forEach((visual) => {
+      visual.classList.add('is-armed')
+      observer.observe(visual)
+      visual.closest('.tile')?.addEventListener('pointerenter', () => play(visual))
+    })
+  }
+</script>

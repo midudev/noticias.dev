@@ -1,0 +1,60 @@
+---
+import type { NewsVisual } from '@/lib/types'
+import Window from './Window.astro'
+
+interface Props {
+  visual: NewsVisual
+}
+
+const { visual } = Astro.props
+const TYPE_MS = 32
+
+const PREFIX: Record<string, string> = {
+  ok: '✓ ', err: '✗ ', add: '+ ', del: '- ', ctx: '  ',
+  info: 'INFO ', warn: 'WARN ',
+}
+
+// Logs con hora; trazas con «at»; el resto con su prefijo de siempre
+const prefixOf = (kind: string, i: number) => {
+  if (visual.type === 'log') return `${String(9 + Math.floor(i / 3)).padStart(2, '0')}:4${i}:1${i} ${kind === 'err' ? 'ERROR' : kind === 'ok' ? 'OK   ' : (PREFIX[kind] ?? '').padEnd(5)} `
+  if (visual.type === 'error') return kind === 'err' ? '' : kind === 'warn' ? '▶ ' : '  '
+  return PREFIX[kind] ?? ''
+}
+
+// Guion de la animación: cada línea sabe cuándo le toca aparecer
+let clock = 300
+const lines = visual.lines.map((line, i) => {
+  const delay = clock
+  if (line.kind === 'cmd') clock += line.text.length * TYPE_MS + 280
+  else clock += visual.type === 'log' ? 260 : visual.type === 'terminal' ? 180 : 140
+  return { ...line, delay, prefix: prefixOf(line.kind, i) }
+})
+---
+
+<Window type={visual.type} title={visual.title}>
+  {
+    lines.map((line) =>
+      line.kind === 'cmd' ? (
+        <span class="vl vl-cmd" style={`--delay:${line.delay}ms`}>
+          <span class="ps1">$ </span>
+          <span class="typed" style={`--chars:${line.text.length}`}>
+            {line.text}
+          </span>
+        </span>
+      ) : (
+        <span class:list={['vl', `vl-${line.kind}`]} style={`--delay:${line.delay}ms`}>
+          <span class="vl-prefix">{line.prefix}</span>
+          {line.text}
+        </span>
+      ),
+    )
+  }
+  {
+    visual.type === 'terminal' && (
+      <span class="vl vl-prompt" style={`--delay:${clock}ms`}>
+        <span class="ps1">$ </span>
+        <span class="term-caret" />
+      </span>
+    )
+  }
+</Window>

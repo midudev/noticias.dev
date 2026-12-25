@@ -1,0 +1,26 @@
+---
+import type { NewsVisual } from '@/lib/types'
+import Window from './Window.astro'
+
+interface Props {
+  visual: NewsVisual
+}
+
+const { visual } = Astro.props
+const max = Math.max(...visual.bars.map((bar) => bar.value), 0)
+const compact = new Intl.NumberFormat('es-ES', { notation: 'compact', maximumFractionDigits: 1 })
+---
+
+<Window type={visual.type} title={visual.title}>
+  {
+    visual.bars.map((bar, i) => (
+      <div class:list={['bar-row', { 'is-highlight': bar.highlight }]} style={`--delay:${200 + i * 150}ms`}>
+        <span class="bar-label">{bar.label}</span>
+        <span class="bar-track">
+          <span class="bar" style={`--w:${max ? (bar.value / max) * 100 : 0}%`} />
+        </span>
+        <span class="bar-value">{compact.format(bar.value)}</span>
+      </div>
+    ))
+  }
+</Window>

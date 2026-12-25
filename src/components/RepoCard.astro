@@ -1,0 +1,58 @@
+---
+import RelativeTime from '@/components/RelativeTime.astro'
+import type { RepoInfo } from '@/lib/types'
+
+interface Props {
+  repo: RepoInfo
+  now: number
+  /** Cuántos commits recientes enseñar */
+  commits?: number
+}
+
+const { repo, now, commits = 2 } = Astro.props
+
+// Colores de lenguaje de GitHub (linguist) para los más habituales
+const LANGUAGE_COLORS: Record<string, string> = {
+  typescript: '#3178c6', javascript: '#f1e05a', python: '#3572a5', rust: '#dea584', go: '#00add8',
+  'c++': '#f34b7d', c: '#555555', 'c#': '#178600', java: '#b07219', kotlin: '#a97bff', swift: '#f05138',
+  ruby: '#701516', php: '#4f5d95', zig: '#ec915c', shell: '#89e051', html: '#e34c26', css: '#663399',
+  vue: '#41b883', svelte: '#ff3e00', astro: '#ff5a03', elixir: '#6e4a7e', haskell: '#5e5086', ocaml: '#ef7a08',
+  lua: '#000080', dart: '#00b4ab', 'jupyter notebook': '#da5b0b', mdx: '#fcb32c', nix: '#7e7eff',
+}
+
+const compact = new Intl.NumberFormat('es-ES', { notation: 'compact', maximumFractionDigits: 1 })
+const recent = repo.commits.slice(0, commits)
+const language = repo.language?.toLowerCase()
+---
+
+<div class="repo">
+  <p class="repo-id">
+    <img src={repo.avatar} alt="" width="20" height="20" loading="lazy" />
+    <span class="repo-owner">{repo.owner}/</span><strong>{repo.name}</strong>
+  </p>
+  <p class="repo-stats">
+    {repo.stars > 0 && <span class="repo-stars" title={`${repo.stars} estrellas`}>★ {compact.format(repo.stars)}</span>}
+    {repo.forks > 0 && <span title={`${repo.forks} forks`}>⑂ {compact.format(repo.forks)}</span>}
+    {
+      language && (
+        <span class="repo-lang">
+          <i style={`--lang:${LANGUAGE_COLORS[language] ?? 'var(--fg-3)'}`} />
+          {language}
+        </span>
+      )
+    }
+    {repo.release && <span class="repo-release" title="Última release">{repo.release}</span>}
+  </p>
+  {
+    recent.length > 0 && (
+      <ol class="repo-commits" role="list" data-visual aria-label="Últimos commits">
+        {recent.map((commit, i) => (
+          <li style={`--delay:${150 + i * 180}ms`}>
+            <span class="repo-commit-message">{commit.message}</span>
+            <RelativeTime iso={commit.date} now={now} />
+          </li>
+        ))}
+      </ol>
+    )
+  }
+</div>

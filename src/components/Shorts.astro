@@ -1,0 +1,46 @@
+---
+import Icon from '@/components/Icon.astro'
+import RelativeTime from '@/components/RelativeTime.astro'
+import type { ShortClip } from '@/lib/types'
+
+interface Props {
+  clips: ShortClip[]
+  now: number
+}
+
+const { clips, now } = Astro.props
+const platformName = { youtube: 'YouTube', instagram: 'Instagram' }
+---
+
+<section class="tile tile-shorts" data-filter="video" aria-labelledby="cortos">
+  <p class="tile-head">
+    <span class="tile-source"><span class="tile-source-name" id="cortos">shorts y reels</span></span>
+    <span class="tile-when">desliza →</span>
+  </p>
+  <ul class="shorts" role="list">
+    {
+      clips.map((clip) => (
+        <li class="short">
+          <a href={clip.url}>
+            <span class="short-media" data-preview={clip.platform === 'youtube' ? clip.id : undefined}>
+              <img src={clip.thumbnail} alt="" width="270" height="480" loading="lazy" decoding="async" />
+              <span class="short-platform" title={platformName[clip.platform]}>
+                <Icon name={clip.platform} size={12} />
+              </span>
+              {clip.publishedAt && (
+                <span class="short-when">
+                  <RelativeTime iso={clip.publishedAt} now={now} />
+                </span>
+              )}
+            </span>
+            <span class="short-title">{clip.title || 'Sin título'}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<script>
+  import '@/scripts/video-preview'
+</script>

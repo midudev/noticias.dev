@@ -1,0 +1,27 @@
+---
+import type { NewsVisual } from '@/lib/types'
+import Window from './Window.astro'
+
+interface Props {
+  visual: NewsVisual
+}
+
+const { visual } = Astro.props
+const ICON: Record<string, string> = { sí: '✓', parcial: '~', no: '✗' }
+const STATE: Record<string, string> = { sí: 'yes', parcial: 'partial', no: 'no' }
+---
+
+<Window type={visual.type} title={visual.title}>
+  <ul class="support" role="list">
+    {
+      visual.pairs.map((pair, i) => (
+        <li class="va" style={`--delay:${300 + i * 200}ms`}>
+          <span class="support-label">{pair.label}</span>
+          <span class:list={['support-badge', `is-${STATE[pair.value] ?? 'no'}`]}>
+            {ICON[pair.value] ?? '✗'} {pair.value}
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+</Window>

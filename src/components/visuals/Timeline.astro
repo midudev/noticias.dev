@@ -1,0 +1,24 @@
+---
+import type { NewsVisual } from '@/lib/types'
+import Window from './Window.astro'
+
+interface Props {
+  visual: NewsVisual
+}
+
+const { visual } = Astro.props
+---
+
+<Window type={visual.type} title={visual.title}>
+  <ol class="timeline" role="list" style={`--count:${visual.pairs.length}`}>
+    {
+      visual.pairs.map((pair, i) => (
+        <li class="timeline-item va" style={`--delay:${400 + i * 300}ms`}>
+          <span class="timeline-date">{pair.label}</span>
+          <span class="timeline-dot" />
+          <span class="timeline-text">{pair.value}</span>
+        </li>
+      ))
+    }
+  </ol>
+</Window>

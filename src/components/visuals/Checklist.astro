@@ -1,0 +1,25 @@
+---
+import type { NewsVisual } from '@/lib/types'
+import Window from './Window.astro'
+
+interface Props {
+  visual: NewsVisual
+}
+
+const { visual } = Astro.props
+const STEP = 450
+---
+
+<Window type={visual.type} title={visual.title}>
+  <ul class="checklist" role="list">
+    {
+      visual.lines.map((line, i) => (
+        <li style={`--delay:${400 + i * STEP}ms`}>
+          <span class="check-box" />
+          <span class="check-text">{line.text}</span>
+        </li>
+      ))
+    }
+  </ul>
+  <span class="checklist-progress" style={`--duration:${400 + visual.lines.length * STEP}ms`}></span>
+</Window>

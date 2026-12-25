@@ -1,4 +1,9 @@
-/node_modules
-/.next
-.vercel
-.env.local
+node_modules/
+dist/
+.astro/
+.vercel/
+.env
+.env.*
+!.env.example
+.DS_Store
+.playwright-mcp/

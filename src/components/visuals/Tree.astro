@@ -1,0 +1,42 @@
+---
+import type { NewsVisual } from '@/lib/types'
+import Window from './Window.astro'
+
+interface Props {
+  visual: NewsVisual
+}
+
+const { visual } = Astro.props
+
+// Ramas al estilo de `tree`: ├─ si quedan hermanos después, └─ si es el último de su nivel
+const { lines } = visual
+const hasLaterSibling = (index: number) => {
+  for (const other of lines.slice(index + 1)) {
+    if (other.depth < lines[index].depth) return false
+    if (other.depth === lines[index].depth) return true
+  }
+  return false
+}
+const ancestorAt = (index: number, depth: number) => lines.slice(0, index).findLastIndex((line) => line.depth === depth)
+
+const rows = lines.map((line, i) => {
+  if (line.depth === 0) return { ...line, branch: '' }
+  const guides = Array.from({ length: line.depth - 1 }, (_, level) => {
+    const ancestor = ancestorAt(i, level + 1)
+    return ancestor !== -1 && hasLaterSibling(ancestor) ? '│  ' : '   '
+  }).join('')
+  return { ...line, branch: `${guides}${hasLaterSibling(i) ? '├─ ' : '└─ '}` }
+})
+---
+
+<Window type={visual.type} title={visual.title}>
+  {
+    rows.map((row, i) => (
+      <span class:list={['vl', `tree-${row.kind}`]} style={`--delay:${250 + i * 120}ms`}>
+        <span class="tree-branch">{row.branch}</span>
+        {row.kind === 'add' && <span class="tree-new">+ </span>}
+        {row.text}
+      </span>
+    ))
+  }
+</Window>

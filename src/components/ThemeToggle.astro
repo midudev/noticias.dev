@@ -1,0 +1,38 @@
+---
+import Icon from '@/components/Icon.astro'
+---
+
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Cambiar a modo claro">
+  <Icon name="sun" size={16} class="icon-sun" />
+  <Icon name="moon" size={16} class="icon-moon" />
+</button>
+
+<script>
+  // El negro es el tema por defecto; el claro solo se activa a mano
+  const KEY = 'noticias:tema'
+  const root = document.documentElement
+  const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+
+  const current = () => (root.dataset.theme === 'light' ? 'light' : 'dark')
+  const label = () => button.setAttribute('aria-label', current() === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro')
+
+  // Sin transiciones sueltas: cada elemento tiene las suyas y cambiarían a destiempo
+  const apply = (theme: 'light' | 'dark') => {
+    root.classList.add('theme-switching')
+    root.dataset.theme = theme
+    getComputedStyle(root).backgroundColor
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')))
+    try {
+      localStorage.setItem(KEY, theme)
+    } catch {}
+    label()
+  }
+
+  label()
+  button.addEventListener('click', () => {
+    const next = current() === 'dark' ? 'light' : 'dark'
+    if (document.startViewTransition && !reduced.matches) document.startViewTransition(() => apply(next))
+    else apply(next)
+  })
+</script>

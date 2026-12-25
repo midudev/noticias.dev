@@ -1,0 +1,29 @@
+---
+import type { NewsVisual } from '@/lib/types'
+import Window from './Window.astro'
+
+interface Props {
+  visual: NewsVisual
+}
+
+const { visual } = Astro.props
+
+// Colorea cada valor como lo haría el editor: números, booleanos y cadenas
+const kindOf = (value: string) =>
+  /^-?\d+(\.\d+)?$/.test(value) ? 'number' : /^(true|false|null)$/.test(value) ? 'literal' : 'string'
+const literal = (value: string) => (kindOf(value) === 'string' ? `"${value.replace(/^"|"$/g, '')}"` : value)
+---
+
+<Window type={visual.type} title={visual.title}>
+  <span class="vl json-brace" style="--delay:200ms">{'{'}</span>
+  {
+    visual.pairs.map((pair, i) => (
+      <span class="vl" style={`--delay:${350 + i * 160}ms`}>
+        {'  '}
+        <span class="json-key">"{pair.label}"</span>: <span class={`json-${kindOf(pair.value)}`}>{literal(pair.value)}</span>
+        {i < visual.pairs.length - 1 ? ',' : ''}
+      </span>
+    ))
+  }
+  <span class="vl json-brace" style={`--delay:${350 + visual.pairs.length * 160}ms`}>{'}'}</span>
+</Window>

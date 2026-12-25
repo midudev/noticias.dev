@@ -1,0 +1,39 @@
+---
+import RepoCard from '@/components/RepoCard.astro'
+import TileHead from '@/components/TileHead.astro'
+import type { Post } from '@/lib/types'
+
+interface Props {
+  post: Post
+  now: number
+}
+
+const { post, now } = Astro.props
+
+// Las líneas en blanco entre párrafos alargan mucho la tesela: se quedan en un salto
+const segments = post.segments.map((segment) => ({ ...segment, text: segment.text.replace(/\n\s*\n+/g, '\n') }))
+---
+
+<article class:list={['tile', 'tile-post', { 'has-image': post.image }]} data-ts={Date.parse(post.publishedAt)}>
+  <TileHead source="bsky.app/@midu.dev" icon="bluesky" iso={post.publishedAt} now={now} />
+  <div class="post-content">
+    <p class="post-text">
+      {segments.map((s) => (s.href ? <a class="above" href={s.href}>{s.text}</a> : s.text))}
+    </p>
+    {post.image && <img class="post-image" src={post.image.src} alt={post.image.alt} width="96" height="96" loading="lazy" decoding="async" />}
+  </div>
+  {post.repo && <RepoCard repo={post.repo} now={now} commits={1} />}
+  {
+    !post.repo && post.link && (
+      <a class="post-link above" href={post.link.url}>
+        <span class="post-link-domain">{post.link.domain}</span>
+        <span class="post-link-title">{post.link.title}</span>
+      </a>
+    )
+  }
+  <p class="tile-foot">
+    <span class="tag tag-post">#post</span>
+    {post.likes > 0 && <span>♥ {post.likes}</span>}
+    <a class="stretch" href={post.url}>abrir post</a>
+  </p>
+</article>

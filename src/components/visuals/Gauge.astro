@@ -1,0 +1,22 @@
+---
+import type { NewsVisual } from '@/lib/types'
+
+interface Props {
+  visual: NewsVisual
+}
+
+const { visual } = Astro.props
+const stat = visual.stat!
+const percent = Number(stat.value.match(/(\d+(?:[.,]\d+)?)\s*%/)?.[1].replace(',', '.') ?? 0)
+---
+
+<div class="gauge compact-visual" data-visual aria-hidden="true" style={`--p:${percent}`}>
+  <svg viewBox="0 0 36 36">
+    <circle class="gauge-track" cx="18" cy="18" r="15.9"></circle>
+    <circle class="gauge-value" cx="18" cy="18" r="15.9" pathLength="100"></circle>
+  </svg>
+  <p>
+    <strong class="gauge-number"><span class="stat-count" style={`--to:${Math.round(percent)}`}></span>%</strong>
+    <span class="stat-label">{stat.label}</span>
+  </p>
+</div>

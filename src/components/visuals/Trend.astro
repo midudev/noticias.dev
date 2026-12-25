@@ -1,0 +1,37 @@
+---
+import type { NewsVisual } from '@/lib/types'
+
+interface Props {
+  visual: NewsVisual
+}
+
+const { visual } = Astro.props
+const W = 300
+const H = 64
+const values = visual.bars.map((bar) => bar.value)
+const min = Math.min(...values)
+const max = Math.max(...values)
+const points = values.map((value, i) => [
+  (i / (values.length - 1)) * W,
+  H - 6 - ((value - min) / (max - min || 1)) * (H - 12),
+])
+const path = points.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ')
+const area = `${path} L${W} ${H} L0 ${H} Z`
+const [lastX, lastY] = points.at(-1)!
+const compact = new Intl.NumberFormat('es-ES', { notation: 'compact', maximumFractionDigits: 1 })
+const first = visual.bars[0]
+const last = visual.bars.at(-1)!
+---
+
+<div class="trend compact-visual" data-visual aria-hidden="true">
+  <p class="trend-head">
+    <span>{visual.title}</span>
+    <strong>{compact.format(last.value)}</strong>
+  </p>
+  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+    <path class="trend-area" d={area}></path>
+    <path class="trend-line" d={path}></path>
+    <circle class="trend-dot" cx={lastX} cy={lastY} r="3.5"></circle>
+  </svg>
+  <p class="trend-axis"><span>{first.label}</span><span>{last.label}</span></p>
+</div>

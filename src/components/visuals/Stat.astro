@@ -1,0 +1,29 @@
+---
+import type { NewsVisual } from '@/lib/types'
+
+interface Props {
+  visual: NewsVisual
+}
+
+const { visual } = Astro.props
+const stat = visual.stat!
+// "+40%" → "+" 40 "%": la parte entera se anima contando desde cero
+const match = stat.value.match(/^(\D*)(\d{1,7})(\D.*)?$/)
+---
+
+<div class="stat compact-visual" data-visual aria-hidden="true">
+  <span class="stat-value">
+    {
+      match ? (
+        <>
+          {match[1]}
+          <span class="stat-count" style={`--to:${match[2]}`} />
+          {match[3]}
+        </>
+      ) : (
+        stat.value
+      )
+    }
+  </span>
+  <span class="stat-label">{stat.label}</span>
+</div>

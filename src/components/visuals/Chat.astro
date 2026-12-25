@@ -1,0 +1,41 @@
+---
+import type { NewsVisual } from '@/lib/types'
+import Window from './Window.astro'
+
+interface Props {
+  visual: NewsVisual
+}
+
+const { visual } = Astro.props
+
+// Antes de cada respuesta de la IA, los tres puntos de «escribiendo...»
+let clock = 300
+const messages = visual.lines.map((line) => {
+  const typing = line.kind === 'ai' ? clock : undefined
+  if (line.kind === 'ai') clock += 900
+  const delay = clock
+  clock += 500
+  return { ...line, delay, typing }
+})
+---
+
+<Window type={visual.type} title={visual.title}>
+  <div class="chat">
+    {
+      messages.map((message) => (
+        <>
+          {message.typing !== undefined && (
+            <span class="chat-typing" style={`--delay:${message.typing}ms;--until:${message.delay}ms`}>
+              <i />
+              <i />
+              <i />
+            </span>
+          )}
+          <p class:list={['chat-bubble', `chat-${message.kind}`, 'va']} style={`--delay:${message.delay}ms`}>
+            {message.text}
+          </p>
+        </>
+      ))
+    }
+  </div>
+</Window>

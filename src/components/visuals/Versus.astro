@@ -1,0 +1,28 @@
+---
+import type { NewsVisual } from '@/lib/types'
+import Window from './Window.astro'
+
+interface Props {
+  visual: NewsVisual
+}
+
+const { visual } = Astro.props
+const [a, b] = visual.columns
+---
+
+<Window type={visual.type} title={visual.title}>
+  <div class="versus">
+    <span></span>
+    <span class="versus-head versus-a">{a}</span>
+    <span class="versus-head versus-b">{b}</span>
+    {
+      visual.rows.map((row, i) => (
+        <>
+          <span class="versus-label va" style={`--delay:${300 + i * 220}ms`}>{row.label}</span>
+          <span class="versus-cell versus-a va" style={`--delay:${380 + i * 220}ms`}>{row.a}</span>
+          <span class="versus-cell versus-b va" style={`--delay:${460 + i * 220}ms`}>{row.b}</span>
+        </>
+      ))
+    }
+  </div>
+</Window>

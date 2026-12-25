@@ -1,0 +1,62 @@
+---
+import NewsVisual from '@/components/NewsVisual.astro'
+import RepoCard from '@/components/RepoCard.astro'
+import TileHead from '@/components/TileHead.astro'
+import { domainOf } from '@/lib/format'
+import { COMPACT_VISUALS, type NewsItem } from '@/lib/types'
+
+interface Props {
+  item: NewsItem
+  size: 'lead' | 'top' | 'wide' | 'normal' | 'small'
+  now: number
+}
+
+const { item, size, now } = Astro.props
+const domain = domainOf(item.url)
+const tag = item.category === 'ia' ? '#ia' : '#programación'
+// Sin IA no hay resumen en español: la entradilla del medio evita dejar el panel vacío
+const blurb = item.summary ?? item.description ?? item.repo?.description
+// Las infografías compactas van dentro del texto; las grandes, al lado y solo en paneles anchos
+const isCompact = item.visual && (COMPACT_VISUALS as readonly string[]).includes(item.visual.type)
+const stat = isCompact && size !== 'small' ? item.visual : undefined
+const visual = item.visual && !isCompact && (size === 'wide' || size === 'lead') ? item.visual : undefined
+---
+
+<article
+  class:list={[
+    'tile',
+    'tile-news',
+    `size-${size}`,
+    {
+      'is-selected': size === 'lead' || size === 'top',
+      'has-visual': visual,
+      'has-stat': stat,
+      'has-repo': item.repo,
+    },
+  ]}
+  data-filter={item.category}
+  data-ts={Date.parse(item.publishedAt)}
+>
+  <TileHead source={item.repo ? `github.com/${item.repo.slug}` : domain} domain={domain} iso={item.publishedAt} now={now} />
+  <div class="news-main">
+    <h2 class="news-title">
+      <a class="stretch" href={item.url}>{item.title}</a>
+    </h2>
+    {stat && <NewsVisual visual={stat} />}
+    {item.repo && <RepoCard repo={item.repo} now={now} />}
+    {size !== 'small' && blurb && <p class="news-summary">{blurb}</p>}
+    <p class="tile-foot">
+      <span class:list={['tag', `tag-${item.category}`]}>{tag}</span>
+      {
+        item.discussionUrl ? (
+          <a class="above points" href={item.discussionUrl} title={`Comentarios en ${item.source}`}>
+            ▲ {item.points} <span>{item.source === 'Hacker News' ? 'hn' : item.source.toLowerCase()}</span>
+          </a>
+        ) : (
+          <span>{item.source}</span>
+        )
+      }
+    </p>
+  </div>
+  {visual && <NewsVisual visual={visual} />}
+</article>

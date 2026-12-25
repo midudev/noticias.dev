@@ -1,0 +1,50 @@
+---
+import RelativeTime from '@/components/RelativeTime.astro'
+import { domainOf } from '@/lib/format'
+import type { NewsItem } from '@/lib/types'
+
+interface Props {
+  items: NewsItem[]
+  now: number
+}
+
+const { items, now } = Astro.props
+---
+
+<section class="tile tile-list" data-filter="ia dev" aria-labelledby="mas-noticias">
+  <p class="tile-head">
+    <span class="tile-source"><span class="tile-source-name" id="mas-noticias">más noticias</span></span>
+    <span class="tile-when">{items.length}</span>
+  </p>
+  <ul class="news-list" role="list">
+    {
+      items.map((item) => {
+        const domain = domainOf(item.url)
+        return (
+          <li class="news-row" data-filter={item.category} data-ts={Date.parse(item.publishedAt)}>
+            <img
+              class="favicon"
+              src={`https://www.google.com/s2/favicons?domain=${domain}&sz=32`}
+              alt=""
+              width="16"
+              height="16"
+              loading="lazy"
+            />
+            <div>
+              <h3 class="news-row-title">
+                <a href={item.url}>{item.title}</a>
+              </h3>
+              <p class="news-row-meta">
+                <span>{domain}</span>
+                <RelativeTime iso={item.publishedAt} now={now} />
+                <span class:list={['tag', `tag-${item.category}`]}>{item.category === 'ia' ? '#ia' : '#programación'}</span>
+                {item.points && <a class="points" href={item.discussionUrl}>▲ {item.points}</a>}
+                <span class="new-badge">nuevo</span>
+              </p>
+            </div>
+          </li>
+        )
+      })
+    }
+  </ul>
+</section>

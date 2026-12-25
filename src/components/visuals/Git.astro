@@ -1,0 +1,32 @@
+---
+import type { NewsVisual } from '@/lib/types'
+import Window from './Window.astro'
+
+interface Props {
+  visual: NewsVisual
+}
+
+const { visual } = Astro.props
+
+/** Un hash corto estable a partir del mensaje: siempre el mismo para el mismo commit */
+const shortHash = (text: string) => {
+  let hash = 2166136261
+  for (const char of text) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619)
+  return (hash >>> 0).toString(16).padStart(8, '0').slice(0, 7)
+}
+---
+
+<Window type={visual.type} title={visual.title}>
+  <ol class="git" role="list">
+    {
+      visual.lines.map((line, i) => (
+        <li class="va" style={`--delay:${300 + i * 260}ms`}>
+          <span class="git-dot" />
+          <span class="git-hash">{shortHash(line.text)}</span>
+          <span class="git-message">{line.text}</span>
+          {i === 0 && <span class="git-head">HEAD</span>}
+        </li>
+      ))
+    }
+  </ol>
+</Window>

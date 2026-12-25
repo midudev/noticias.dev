@@ -1,0 +1,54 @@
+---
+import { Font } from 'astro:assets'
+import '@/styles/global.css'
+
+interface Props {
+  title?: string
+  description?: string
+}
+
+const {
+  title = 'Noticias de programación e inteligencia artificial | noticias.dev',
+  description = 'Descubre las últimas noticias de programación e IA, con artículos de blogs oficiales, debates de Hacker News y vídeos de midudev.',
+} = Astro.props
+
+const canonical = new URL(Astro.url.pathname, Astro.site)
+const ogImage = new URL('/og.png', Astro.site)
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title="noticias.dev" href="/rss/feed.xml" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#000000" />
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('noticias:tema')
+        if (theme) document.documentElement.dataset.theme = theme
+      } catch {}
+    </script>
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://i.ytimg.com" />
+    <link rel="preconnect" href="https://www.youtube-nocookie.com" />
+    <Font cssVariable="--font-mono" preload />
+    <Font cssVariable="--font-sans" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

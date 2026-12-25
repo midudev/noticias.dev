@@ -1,0 +1,23 @@
+---
+import type { NewsVisual } from '@/lib/types'
+import Window from './Window.astro'
+
+interface Props {
+  visual: NewsVisual
+}
+
+const { visual } = Astro.props
+---
+
+<Window type={visual.type} title={visual.title}>
+  <dl class="specs">
+    {
+      visual.pairs.map((pair, i) => (
+        <div class="specs-row va" style={`--delay:${300 + i * 180}ms`}>
+          <dt>{pair.label}</dt>
+          <dd>{pair.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</Window>

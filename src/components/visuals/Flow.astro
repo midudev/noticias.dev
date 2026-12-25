@@ -1,0 +1,23 @@
+---
+import type { NewsVisual } from '@/lib/types'
+import Window from './Window.astro'
+
+interface Props {
+  visual: NewsVisual
+}
+
+const { visual } = Astro.props
+---
+
+<Window type={visual.type} title={visual.title}>
+  <ol class="flow" role="list">
+    {
+      visual.steps.map((step, i) => (
+        <li class="flow-step" style={`--delay:${300 + i * 900}ms`}>
+          <span class="flow-dot" />
+          <span class="flow-label">{step}</span>
+        </li>
+      ))
+    }
+  </ol>
+</Window>

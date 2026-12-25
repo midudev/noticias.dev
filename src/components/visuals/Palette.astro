@@ -1,0 +1,32 @@
+---
+import type { NewsVisual } from '@/lib/types'
+import Window from './Window.astro'
+
+interface Props {
+  visual: NewsVisual
+}
+
+const { visual } = Astro.props
+const [query, ...results] = visual.lines
+const typedUntil = 300 + query.text.length * 45
+---
+
+<Window type={visual.type} title={visual.title}>
+  <div class="palette">
+    <p class="palette-input">
+      <span class="palette-chevron">›</span>
+      <span class="typed" style={`--chars:${query.text.length};--delay:300ms;--speed:45ms`}>{query.text}</span>
+      <span class="term-caret"></span>
+    </p>
+    <ul class="palette-results" role="list">
+      {
+        results.map((result, i) => (
+          <li class:list={['va', { 'is-selected': i === 0 }]} style={`--delay:${typedUntil + 150 + i * 90}ms`}>
+            <span>{result.text}</span>
+            {i === 0 && <kbd>⏎</kbd>}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Window>
