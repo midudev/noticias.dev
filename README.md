@@ -2,7 +2,7 @@
 
 Portada de noticias de programación e IA que se actualiza sola. Mezcla Hacker News, Lobsters, blogs oficiales y el contenido de [midudev](https://midu.dev) (vídeos, shorts, reels y posts) en un único ranking, donde lo de midu entra con ventaja.
 
-Hecha con [Astro](https://astro.build) y desplegada en Vercel con ISR: la portada y el RSS se regeneran en segundo plano cada 30 minutos.
+La portada y el RSS se sirven desde Cloudflare Workers con Astro. Una tarea programada actualiza la edición en Workers KV cada 30 minutos. Si falla, se conserva la última edición válida.
 
 ## De dónde sale cada cosa
 
@@ -13,7 +13,7 @@ Hecha con [Astro](https://astro.build) y desplegada en Vercel con ISR: la portad
 | Posts | Bluesky `@midu.dev` (API pública) | Nada. |
 | Noticias | Hacker News, Lobsters y blogs oficiales (OpenAI, DeepMind, React, TypeScript, Node.js, GitHub, Chrome…) | Nada. |
 | Fichas de repos | [ungh.cc](https://ungh.cc) (proxy cacheado de GitHub) y el feed Atom de commits | Nada: no usa la API de GitHub, así que no hay límite de 60 peticiones por hora. |
-| Curación | Vercel AI Gateway (`anthropic/claude-haiku-5.5` por defecto) | Se activa con `AI_GATEWAY_API_KEY` o con `ENABLE_NEWS_AI=1` y OIDC de Vercel. Puede generar costes. Sin estas opciones se usa la selección local. |
+| Curación | Vercel AI Gateway (`anthropic/claude-haiku-5.5` por defecto) | Se activa con una clave explícita de AI Gateway. Puede generar costes. Sin estas opciones se usa la selección local. |
 
 ### Cómo se decide qué noticias salen
 
@@ -30,11 +30,19 @@ Al pasar el ratón por un vídeo de YouTube aparece al instante su miniatura ani
 
 ```sh
 pnpm install
-cp .env.example .env   # todo es opcional
+cp .env.example .dev.vars   # todas las claves son opcionales
 pnpm dev
 ```
 
-- `pnpm build`: genera la salida para Vercel en `.vercel/output`.
-- `pnpm check`: comprueba los tipos.
+- `pnpm build`: genera la salida de Cloudflare en .cloudflare/output.
+- `pnpm check`: genera los tipos de Cloudflare y comprueba la aplicación.
 
 Las fuentes viven en `src/lib/sources/`, la curación en `src/lib/curate.ts` y la portada en `src/pages/index.astro`.
+
+## Publicación en Cloudflare
+
+Workers Builds sigue la rama `main`. Ejecuta `pnpm run build` y después `pnpm exec cf deploy --prebuilt`. Para publicar manualmente desde la raíz, usa `pnpm run deploy`. La configuración de `vercel.json` desactiva los despliegues automáticos antiguos.
+
+El Worker ejecuta el refresco cada 30 minutos. La edición compartida está en la clave `home:v1` del espacio KV enlazado como `NEWS_CACHE`. Si una ejecución no encuentra noticias, mantiene la última edición válida. Una petición puede recuperarla si ha pasado más de una hora sin actualizarse. Las miniaturas y los artículos se enlazan desde las fuentes originales.
+
+Para validar un cambio ejecuta `bun test`, `pnpm check`, `pnpm build` y `pnpm exec cf deploy --prebuilt --dry-run`. Comprueba `/` y `/rss/feed.xml` en el Worker. El subdominio de pruebas incluye `X-Robots-Tag: noindex` para que los buscadores usen el dominio público.

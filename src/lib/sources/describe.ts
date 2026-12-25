@@ -1,10 +1,9 @@
-import { getCache } from '@vercel/functions'
+import { cache } from '@/lib/cache'
 import { fetchText } from '@/lib/http'
 import { canReadArticle, normalizeUrl } from '@/lib/text'
 import { editorialOrigins } from './news'
 import type { NewsItem } from '@/lib/types'
 
-const cache = getCache({ namespace: 'noticias' })
 const TTL = 3 * 24 * 60 * 60
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
@@ -42,7 +41,7 @@ export async function withDescriptions(items: NewsItem[]): Promise<NewsItem[]> {
         const cached = (await cache.get(key)) as string | null
         if (cached != null) return { ...item, description: cached || undefined }
         const description = metaDescription(await fetchText(item.url, { timeout: 4000, browser: true, redirect: 'error' })) ?? ''
-        await cache.set(key, description, { ttl: TTL, tags: ['descriptions'] })
+        await cache.set(key, description, { ttl: TTL })
         return { ...item, description: description || undefined }
       } catch {
         return item

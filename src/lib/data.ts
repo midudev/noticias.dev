@@ -1,3 +1,5 @@
+import { env } from 'cloudflare:workers'
+import { EDITION_KEY, getEdition } from './edition'
 import { curateNews, type MiduContent } from '@/lib/curate'
 import { getBlueskyPosts, linksFrom } from '@/lib/sources/bluesky'
 import { getRepo, repoSlug } from '@/lib/sources/github'
@@ -6,23 +8,13 @@ import { getNewsCandidates } from '@/lib/sources/news'
 import { getYouTube } from '@/lib/sources/youtube'
 import type { HomeData, ShortClip, SourceStatus } from '@/lib/types'
 
-const TTL = 10 * 60 * 1000
-
-let cache: { at: number; promise: Promise<HomeData> } | undefined
-
-/**
- * La portada y el RSS comparten estos datos. En Vercel cada ruta ya se cachea con ISR;
- * esta caché en memoria evita repetir las peticiones (y la llamada a la IA) entre ambas.
- */
-export function getHomeData(): Promise<HomeData> {
-  if (cache && Date.now() - cache.at < TTL) return cache.promise
-  const promise = load().catch((error) => {
-    cache = undefined
-    throw error
-  })
-  cache = { at: Date.now(), promise }
-  return promise
+const store = {
+  read: () => env.NEWS_CACHE.get<HomeData>(EDITION_KEY, 'json'),
+  save: (data: HomeData) => env.NEWS_CACHE.put(EDITION_KEY, JSON.stringify(data)),
 }
+
+export const getHomeData = () => getEdition(store, load)
+export const refreshHomeData = () => getEdition(store, load, true)
 
 const settle = async <T>(name: string, task: () => Promise<T>) => {
   try {

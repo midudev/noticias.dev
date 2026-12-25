@@ -121,7 +121,7 @@ if (canPreview) {
         clearTimeout(revealTimer)
       }
 
-      media.append(...layers)
+      for (const layer of layers) media.appendChild(layer)
     }
 
     target.addEventListener('pointerenter', () => {

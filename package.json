@@ -8,20 +8,23 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "cf workers types && astro check",
+    "test": "bun test",
+    "deploy": "pnpm run build && cf deploy --prebuilt"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "15.0.0",
     "@astrojs/rss": "^4.0.20",
-    "@astrojs/vercel": "^11.0.22",
-    "@vercel/functions": "^3.10.1",
     "ai": "^7.0.142",
-    "astro": "^7.5.1",
+    "astro": "7.5.2",
     "fast-xml-parser": "5.12.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@types/node": "^24.19.2",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "@cloudflare/vite-plugin": "2.0.3",
+    "cf": "1.2.0"
   }
 }

@@ -1,18 +1,11 @@
 // @ts-check
 import { defineConfig, envField, fontProviders } from 'astro/config'
-import vercel from '@astrojs/vercel'
-
-// `vercel env pull` deja el token OIDC del AI Gateway en .env.local y el SDK de IA lo busca en process.env
-try {
-  process.loadEnvFile('.env.local')
-} catch {}
+import cloudflare from '@astrojs/cloudflare'
 
 export default defineConfig({
   site: 'https://www.noticias.dev',
-  adapter: vercel({
-    // la portada y el RSS se regeneran en segundo plano cada 30 minutos
-    isr: { expiration: 60 * 30 },
-  }),
+  adapter: cloudflare({ imageService: 'passthrough' }),
+  session: false,
   fonts: [
     {
       provider: fontProviders.google(),

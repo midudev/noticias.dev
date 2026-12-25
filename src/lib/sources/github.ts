@@ -1,9 +1,8 @@
-import { getCache } from '@vercel/functions'
+import { cache } from '@/lib/cache'
 import { parseFeed } from '@/lib/feed'
 import { fetchJson, fetchText } from '@/lib/http'
 import type { RepoInfo } from '@/lib/types'
 
-const cache = getCache({ namespace: 'noticias' })
 const TTL = 6 * 60 * 60
 
 /** Rutas de github.com que no son repositorios */
@@ -49,7 +48,7 @@ async function fromRepoPage(slug: string) {
 }
 
 /**
- * Sin la API de GitHub (60 peticiones por hora sin token, compartidas con toda la IP de Vercel) ni proxies
+ * Sin la API de GitHub ni proxies
  * que también se agotan: página pública del repo, feed Atom de commits y shields.io como respaldo.
  */
 async function fetchRepo(slug: string): Promise<RepoInfo> {
@@ -103,6 +102,6 @@ export async function getRepo(url: string): Promise<RepoInfo | undefined> {
     return null
   })
   // Los que fallan también se guardan (vacíos) un rato para no insistir en cada refresco
-  await cache.set(key, repo ?? '', { ttl: repo ? TTL : TTL / 6, tags: ['repos'] }).catch(() => {})
+  await cache.set(key, repo ?? '', { ttl: repo ? TTL : TTL / 6 }).catch(() => {})
   return repo ?? undefined
 }

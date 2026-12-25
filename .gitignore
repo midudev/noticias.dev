@@ -2,6 +2,9 @@ node_modules/
 dist/
 .astro/
 .vercel/
+.cloudflare/
+.dev.vars
+.dev.vars.*
 .env
 .env.*
 !.env.example

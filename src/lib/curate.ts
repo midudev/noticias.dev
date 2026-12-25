@@ -1,4 +1,4 @@
-import { getCache } from '@vercel/functions'
+import { cache } from '@/lib/cache'
 import { AI_GATEWAY_API_KEY, AI_MODEL } from 'astro:env/server'
 import { createGateway, generateText, Output } from 'ai'
 import { z } from 'zod'
@@ -50,16 +50,10 @@ export function createCoverageCheck(content: MiduContent[]) {
 /* Curación con IA (Vercel AI Gateway)                                 */
 /* ------------------------------------------------------------------ */
 
-// Con API key se usa tal cual; en Vercel el token OIDC llega con cada petición
-const gateway = createGateway(AI_GATEWAY_API_KEY ? { apiKey: AI_GATEWAY_API_KEY } : {})
-const cache = getCache({ namespace: 'noticias' })
+const gateway = createGateway({ apiKey: AI_GATEWAY_API_KEY })
 const COPY_TTL = 3 * 24 * 60 * 60
 /** Súbelo al cambiar las instrucciones de redacción para que se regenere todo */
 const COPY_VERSION = 'v6'
-
-function hasGatewayCredentials() {
-  return Boolean(AI_GATEWAY_API_KEY || (process.env.ENABLE_NEWS_AI === '1' && (process.env.VERCEL_OIDC_TOKEN || process.env.VERCEL)))
-}
 
 /** Los votos sirven para elegir qué entra, pero no son datos de la noticia: al redactar no se pasan */
 const describeCandidate = (n: NewsItem, { withPoints = true } = {}) =>
@@ -358,7 +352,7 @@ async function writeCopy(items: NewsItem[]): Promise<Map<string, Copy>> {
           if (!item || !piece.title.trim()) return
           const copy: Copy = { title: piece.title.trim(), summary: piece.summary.trim(), visuals: sanitizeVisuals(piece.visuals) }
           copies.set(item.id, copy)
-          await cache.set(keyOf(item), copy, { ttl: COPY_TTL, tags: ['copy'], name: 'news-copy' }).catch(() => {})
+          await cache.set(keyOf(item), copy, { ttl: COPY_TTL }).catch(() => {})
         }),
       )
     }).map((task) => task.catch((error) => console.warn('[curate] falló una tanda de redacción:', error instanceof Error ? error.name : 'Error'))),
@@ -369,7 +363,7 @@ async function writeCopy(items: NewsItem[]): Promise<Map<string, Copy>> {
 export async function curateNews(candidates: NewsItem[], content: MiduContent[]) {
   const pool = candidates.slice(0, 40)
 
-  if (hasGatewayCredentials()) {
+  if (AI_GATEWAY_API_KEY) {
     try {
       // La IA ve también las que la heurística cree repetidas, marcadas, y decide ella
       const picks = await selectWithAI(await withDescriptions(pool), content)
