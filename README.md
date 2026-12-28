@@ -29,22 +29,22 @@ Al pasar el ratón por un vídeo de YouTube aparece al instante su miniatura ani
 ## Desarrollo
 
 ```sh
-pnpm install
+bun install
 cp .env.example .dev.vars   # todas las claves son opcionales
-pnpm dev
+bun run dev
 ```
 
-- `pnpm build`: genera la salida de Cloudflare en .cloudflare/output.
-- `pnpm check`: genera los tipos de Cloudflare y comprueba la aplicación.
+- `bun run build`: genera la salida de Cloudflare en .cloudflare/output.
+- `bun run check`: genera los tipos de Cloudflare y comprueba la aplicación.
 
 Las fuentes viven en `src/lib/sources/`, la curación en `src/lib/curate.ts` y la portada en `src/pages/index.astro`.
 
 ## Publicación en Cloudflare
 
-Workers Builds sigue la rama `main`. Ejecuta `pnpm run build` y después `pnpm exec cf deploy --prebuilt`. Para publicar manualmente desde la raíz, usa `pnpm run deploy`. La configuración de `vercel.json` desactiva los despliegues automáticos antiguos.
+Workers Builds sigue la rama `main`. Ejecuta `bun run build` y después `bunx cf deploy --prebuilt`. Para publicar manualmente desde la raíz, usa `bun run deploy`. La configuración de `vercel.json` desactiva los despliegues automáticos antiguos.
 
 El Worker ejecuta el refresco cada 30 minutos. La edición compartida está en la clave `home:v1` del espacio KV enlazado como `NEWS_CACHE`. Si una ejecución no encuentra noticias, mantiene la última edición válida. Una petición puede recuperarla si ha pasado más de una hora sin actualizarse. Las miniaturas y los artículos se enlazan desde las fuentes originales.
 
-Para validar un cambio ejecuta `bun test`, `pnpm check`, `pnpm build` y `pnpm exec cf deploy --prebuilt --dry-run`. Comprueba `/` y `/rss/feed.xml` en el Worker. El subdominio de pruebas incluye `X-Robots-Tag: noindex` para que los buscadores usen el dominio público.
+Para validar un cambio ejecuta `bun test`, `bun run check`, `bun run build` y `bunx cf deploy --prebuilt --dry-run`. Comprueba `/` y `/rss/feed.xml` en el Worker. El subdominio de pruebas incluye `X-Robots-Tag: noindex` para que los buscadores usen el dominio público.
 
 Los dominios personalizados del Worker son `noticias.dev` y `www.noticias.dev`. El primero redirige con 308 al segundo y conserva la ruta y los parámetros. El dominio público requiere que el registrador delegue la zona a los dos servidores asignados por Cloudflare. Después de un cambio de DNS, verifica que `https://noticias.dev/rss/feed.xml` redirige a la misma ruta bajo `www` y que la portada canónica no envía `noindex`.

@@ -1,5 +1,5 @@
 {
-  "packageManager": "pnpm@11.28.2",
+  "packageManager": "bun@1.5.0",
   "name": "noticias-dev",
   "type": "module",
   "private": true,
@@ -10,7 +10,7 @@
     "preview": "astro preview",
     "check": "cf workers types && astro check",
     "test": "bun test",
-    "deploy": "pnpm run build && cf deploy --prebuilt"
+    "deploy": "bun run build && cf deploy --prebuilt"
   },
   "dependencies": {
     "@astrojs/cloudflare": "15.0.0",
@@ -25,6 +25,16 @@
     "@types/node": "^24.19.2",
     "typescript": "^6.0.3",
     "@cloudflare/vite-plugin": "2.0.3",
-    "cf": "1.2.0"
+    "cf": "1.4.0"
+  },
+  "trustedDependencies": ["esbuild", "sharp", "workerd"],
+  "overrides": {
+    "zod@>=4 <4.6.6": "4.6.7",
+    "fast-uri@3": "3.1.9",
+    "cross-spawn@7": "7.1.2",
+    "css-what@>=6 <8.1.0": "8.1.0",
+    "semver@>=7 <7.8.6": "7.8.6",
+    "domutils@3": "4.1.2",
+    "ws@>=8 <8.23.0": "8.23.3"
   }
 }
